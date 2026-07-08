@@ -79,11 +79,17 @@ export async function runAgent(opts: RunAgentOptions): Promise<RunAgentResult> {
     messages: [{ role: 'user', content: prompt }],
   });
 
+  const rawUsage = message.usage as {
+    input_tokens: number;
+    output_tokens: number;
+    cache_read_input_tokens?: number | null;
+    cache_creation_input_tokens?: number | null;
+  };
   const usage: TokenUsage = {
-    input_tokens: message.usage.input_tokens,
-    output_tokens: message.usage.output_tokens,
-    cache_read_input_tokens: message.usage.cache_read_input_tokens,
-    cache_creation_input_tokens: message.usage.cache_creation_input_tokens,
+    input_tokens: rawUsage.input_tokens,
+    output_tokens: rawUsage.output_tokens,
+    cache_read_input_tokens: rawUsage.cache_read_input_tokens ?? 0,
+    cache_creation_input_tokens: rawUsage.cache_creation_input_tokens ?? 0,
   };
   const costUsd = computeCostUsd(model, usage);
 
